@@ -155,17 +155,6 @@ python -m unittest discover -v
 
 AI-related tests use mocked responses and do not need a live Groq request. Tests use temporary SQLite databases and do not reset your local application database.
 
-## Screenshots
-
-Add sanitized screenshots here before publishing. Do not include real source code, email addresses, API keys, session cookies, or other private information.
-
-| View | Screenshot |
-| --- | --- |
-| Security Dashboard | `docs/screenshots/dashboard.png` *(placeholder)* |
-| Code Scanner | `docs/screenshots/scanner.png` *(placeholder)* |
-| Scan Report and AI Fixer | `docs/screenshots/report.png` *(placeholder)* |
-| Sign in / Registration | `docs/screenshots/auth.png` *(placeholder)* |
-
 ## Security considerations and limitations
 
 - Uploaded and pasted source is treated as text and never executed.
