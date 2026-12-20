@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block title %}Sign In — SecureCode AI{% endblock %}{% block content %}
+<section class="auth-shell">
+  <div class="auth-card">
+    <div class="eyebrow">SECURECODE AI ACCOUNT</div>
+    <h1>Welcome back</h1>
+    <p class="auth-intro">Sign in to continue to your security workspace.</p>
+    {% if errors %}<div class="flash error" role="alert">{% for error in errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+    <form method="post" action="{{ url_for('login') }}" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ next_url|default('') }}">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required value="{{ email|default('') }}">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="button auth-submit" type="submit">Sign in <span>→</span></button>
+    </form>
+    <p class="auth-switch">New to SecureCode AI? <a href="{{ url_for('register') }}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

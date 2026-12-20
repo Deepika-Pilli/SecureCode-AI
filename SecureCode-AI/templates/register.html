@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block title %}Create Account — SecureCode AI{% endblock %}{% block content %}
+<section class="auth-shell">
+  <div class="auth-card">
+    <div class="eyebrow">SECURECODE AI ACCOUNT</div>
+    <h1>Create your account</h1>
+    <p class="auth-intro">Register to access your private security scans and reports.</p>
+    {% if errors %}<div class="flash error" role="alert"><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+    <form method="post" action="{{ url_for('register') }}" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" type="text" autocomplete="name" maxlength="120" required value="{{ full_name|default('') }}">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required value="{{ email|default('') }}">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+      <small class="auth-hint">Use at least 12 characters.</small>
+      <label for="confirm_password">Confirm password</label>
+      <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+      <button class="button auth-submit" type="submit">Create account <span>→</span></button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </div>
+</section>
+{% endblock %}

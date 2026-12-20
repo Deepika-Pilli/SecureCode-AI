@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% block title %}SecureCode AI — Code Security Scanner{% endblock %}
+{% block content %}
+<section class="page-heading">
+	<div><div class="eyebrow">APPLICATION SECURITY</div><h1>Code Scanner</h1><p>Review source for security issues with deterministic rules and optional AI assistance.</p></div>
+	<div class="page-heading-actions"><span class="environment-pill"><span class="status-dot"></span> Scanner ready</span></div>
+</section>
+<section class="hero scanner-hero"><div><div class="eyebrow">SECURE YOUR CODEBASE</div><h1>Find vulnerabilities<br><span>before they ship.</span></h1><p>Analyze Python, Java, and JavaScript with language-specific static checks. AI analysis is optional and clearly separated from scanner results.</p></div><div class="hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></div></section>
+<section class="scanner-summary" aria-label="Your scan summary">
+	<article class="stat"><span>Total scans</span><strong>{{ total_scans }}</strong><small>In your workspace</small></article>
+	<article class="stat"><span>Findings detected</span><strong>{{ total_issues }}</strong><small>Across saved scans</small></article>
+	<article class="stat"><span>Supported languages</span><strong class="language-stat">Python · Java · JavaScript</strong><small>Paste or upload source</small></article>
+</section>
+<section class="panel scanner-panel">
+	<div class="panel-heading"><div><div class="eyebrow">NEW SECURITY SCAN</div><h2>Analyze source code</h2></div><span class="pill">Maximum file size · 1 MB</span></div>
+	{% if language_warning %}<div class="flash error" role="alert">{{ language_warning }}</div>{% endif %}
+	<form action="{{ url_for('scan') }}" method="post" enctype="multipart/form-data" id="scanForm">
+		<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+		<div class="scan-controls"><div class="control-field"><label for="language">Programming language</label><select id="language" name="language"><option value="auto" {% if selected_language == 'auto' %}selected{% endif %}>Auto-detect language</option><option value="python" {% if selected_language == 'python' %}selected{% endif %}>Python</option><option value="java" {% if selected_language == 'java' %}selected{% endif %}>Java</option><option value="javascript" {% if selected_language == 'javascript' %}selected{% endif %}>JavaScript</option></select></div><div class="supported-formats"><span class="eyebrow">SUPPORTED FILES</span><span>.py&nbsp; .java&nbsp; .js&nbsp; .mjs&nbsp; .cjs</span></div></div>
+		<label class="source-label" for="source_code">Paste source code</label>
+		<div class="editor-wrap"><div class="editor-toolbar"><span><i></i><i></i><i></i></span><span class="editor-language">Source editor · plain text only</span><span class="editor-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/></svg> Never executed</span></div><textarea id="source_code" name="source_code" spellcheck="false" placeholder="Paste Python, Java, or JavaScript source code here...">{{ source_code|default('') }}</textarea></div>
+		<div class="or"><span>OR UPLOAD A SOURCE FILE</span></div>
+		<label class="upload-box" for="code_file"><span class="upload-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></span><span class="upload-copy"><b>Choose a source file</b><small id="fileName" data-file-name-output=".py, .java, .js, .mjs, or .cjs · up to 1 MB">.py, .java, .js, .mjs, or .cjs · up to 1 MB</small></span><span class="upload-browse">Browse files</span><input id="code_file" name="code_file" type="file" accept=".py,.java,.js,.mjs,.cjs,text/x-python,text/javascript" data-file-input="#fileName"></label>
+		{% if confirm_language %}<input type="hidden" name="confirm_language" value="{{ confirm_language }}">{% endif %}{% if pending_filename %}<input type="hidden" name="pending_filename" value="{{ pending_filename }}">{% endif %}
+		<div class="form-bottom"><p>Files are analyzed as text and are never executed.</p><span id="scanSubmitStatus" class="scan-submit-status" role="status" aria-live="polite"></span><button type="submit" class="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>{% if confirm_language %}Confirm language and scan{% else %}Run security scan{% endif %}</button></div>
+	</form>
+</section>
+{% if recent %}<section class="panel recent scanner-recent"><div class="panel-heading"><div><div class="eyebrow">RECENT ACTIVITY</div><h2>Recent scans</h2></div><a href="{{ url_for('history') }}">View all scans →</a></div>{% for item in recent %}<a class="recent-row" href="{{ url_for('saved_report', scan_id=item.id) }}"><span class="file-icon">{{ item.language[:2]|upper }}</span><span class="recent-name"><b>{{ item.filename }}</b><small>{{ item.scanned_at }} · {{ item.language|capitalize }}</small></span><span class="issue-count">{{ item.issue_count }} findings</span><span class="row-arrow">→</span></a>{% endfor %}</section>{% endif %}
+{% endblock %}

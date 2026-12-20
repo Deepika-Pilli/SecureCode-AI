@@ -1,0 +1,39 @@
+{% extends 'base.html' %}{% block title %}Security Dashboard — SecureCode AI{% endblock %}{% block content %}
+<section class="page-heading dashboard-heading"><div><div class="eyebrow">SECURITY OVERVIEW</div><h1>Security Dashboard</h1><p>Static scanner results and heuristic risk across your saved scans.</p></div><a class="button" href="{{ url_for('index') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg> Scan Code</a></section>
+<section class="dashboard-metrics" aria-label="Security summary">
+  <article class="dashboard-card metric-primary"><span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="1"/><circle cx="14" cy="12" r="1"/></svg></span><span>Total scans</span><strong>{{ total_scans }}</strong><small>Saved reports</small></article>
+  <article class="dashboard-card metric-primary"><span class="metric-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 19H3L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span><span>Total static vulnerabilities</span><strong>{{ total_static_findings }}</strong><small>Unique rule findings</small></article>
+  {% for severity in ('Critical', 'High', 'Medium', 'Low') %}
+  <article class="dashboard-card severity-card severity-{{ severity|lower }}"><span class="metric-icon"><span class="severity-dot"></span></span><span>{{ severity }} findings</span><strong>{{ severity_summary[severity] }}</strong><small>Static scanner</small></article>
+  {% endfor %}
+</section>
+<section class="dashboard-grid">
+  <article class="panel dashboard-panel">
+    <div class="panel-heading"><div><div class="eyebrow">LANGUAGE COVERAGE</div><h2>Scan statistics</h2></div><span class="panel-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></span></div>
+    {% set max_language_scans = [language_summary.python.scans, language_summary.java.scans, language_summary.javascript.scans]|max %}
+    {% for language in ('python', 'java', 'javascript') %}
+    <div class="language-stat-row"><div class="language-stat-heading"><span class="language-name">{{ language|capitalize }}</span><span>{{ language_summary[language].scans }} scans <b>·</b> {{ language_summary[language].findings }} findings</span></div><div class="meter-track"><span class="meter-fill lang-{{ language }}" style="width: {{ ((language_summary[language].scans / max_language_scans * 100)|round(1)) if max_language_scans else 0 }}%"></span></div></div>
+    {% endfor %}
+    {% if total_scans == 0 %}<p class="dashboard-footnote">Language statistics will appear here after your first scan.</p>{% endif %}
+  </article>
+  <article class="panel dashboard-panel">
+    <div class="panel-heading"><div><div class="eyebrow">HEURISTIC SCORE</div><h2>Overall risk distribution</h2></div><span class="panel-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M8 16v-4m5 4V8m5 8v-7"/></svg></span></div>
+    {% for level in risk_levels %}
+    <div class="risk-stat-row"><div class="risk-stat-heading"><span class="risk-label risk-{{ level|lower }}"><i></i>{{ level }}</span><strong>{{ risk_distribution[level] }} <small>scans</small></strong></div><div class="meter-track"><span class="meter-fill risk-fill-{{ level|lower }}" style="width: {{ ((risk_distribution[level] / total_scans * 100)|round(1)) if total_scans else 0 }}%"></span></div></div>
+    {% endfor %}
+    <p class="dashboard-footnote">Per-scan risk levels use SecureCode AI’s internal heuristic score, not CVSS.</p>
+  </article>
+</section>
+<section class="panel dashboard-recent">
+  <div class="panel-heading"><div><div class="eyebrow">RECENT ACTIVITY</div><h2>Recent scans</h2></div><a href="{{ url_for('history') }}">View scan history <span aria-hidden="true">→</span></a></div>
+  {% if recent_scans %}
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>FILE</th><th>LANGUAGE</th><th>SCAN DATE</th><th>FINDINGS</th><th>RISK</th><th></th></tr></thead><tbody>
+    {% for item in recent_scans %}
+    <tr><td><a class="table-file" href="{{ url_for('saved_report', scan_id=item.id) }}"><span class="file-icon">{{ item.language[:2]|upper }}</span><b>{{ item.filename }}</b></a></td><td>{{ item.language|capitalize }}</td><td>{{ item.scanned_at }}</td><td>{{ item.issue_count }}</td><td><span class="risk-chip risk-{{ item.risk_level|lower }}">{{ item.risk_level }} <small>{{ item.risk_score }}/100</small></span></td><td><a class="table-arrow" href="{{ url_for('saved_report', scan_id=item.id) }}" aria-label="Open report for {{ item.filename }}">→</a></td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}
+    <div class="empty"><span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8m-8 4h8m-8 4h5M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/></svg></span><h2>No scans yet</h2><p>Run a scan to see static findings, language statistics, and risk distribution here.</p><a class="button secondary" href="{{ url_for('index') }}">Scan your first file</a></div>
+  {% endif %}
+</section>
+{% endblock %}
